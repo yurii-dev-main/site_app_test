@@ -9,11 +9,9 @@ MINIAPP_URL = "https://yurii-dev-main.github.io/site_app_test/"
 
 @bot.message_handler(commands=["app"])
 def handle_app(message):
-    markup = types.InlineKeyboardMarkup()
-    # Створюємо спеціальний об'єкт WebAppInfo з HTTPS адресою
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=True)
     web_app = types.WebAppInfo(url=MINIAPP_URL)
-    # Створюємо інлайн-кнопку з параметром web_app
-    button = types.InlineKeyboardButton(text="Відкрити екран асистента 🗺️", web_app=web_app)
+    button = types.KeyboardButton(text="Відкрити екран асистента 🗺️", web_app=web_app)
     markup.add(button)
     bot.send_message(
         message.chat.id,
@@ -25,17 +23,28 @@ def handle_app(message):
 
 def handle_web_app_data(message):
 
-    payload = json.loads(message.web_app_data.data)
+    try:
+        payload = json.loads(message.web_app_data.data)
+    except json.JSONDecodeError:
+        bot.send_message(message.from_user.id, "Не вдалося прочитати дані квесту. Спробуй ще раз.")
+        return
 
     if payload.get("type") == "quest":
 
-        task = payload.get("task", "")
+        task = payload.get("task", {})
+        if isinstance(task, dict):
+            task_details = (
+                f"«{task.get('title', 'Квест')}»\n"
+                f"{task.get('description', '')}\n\n"
+                f"Нагорода: {task.get('reward', 'не вказана')}"
+            )
+        else:
+            task_details = str(task)
 
         text = (
-            
         f"🎯 Провідник отримав твоє завдання з Mini App!\n\n"
 
-        f"Твій квест:\n«{task}»\n\n"
+        f"Твій квест:\n{task_details}\n\n"
 
         f"Гарної подорожі, мандрівнику!"
 
@@ -45,7 +54,7 @@ def handle_web_app_data(message):
 
         text = "Отримано невідомі дані з веб-додатка."
 
-    bot.send_message(message.chat.id, text)
+    bot.send_message(message.from_user.id, text)
 
 GUIDE_REPLIES = [
     "Привіт",
