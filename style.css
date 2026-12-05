@@ -95,6 +95,15 @@
     margin-bottom: 14px;
   }
   
+  .quest-result h3 {
+    font-size: 1rem;
+    margin-bottom: 6px;
+  }
+
+  .quest-result p:last-child {
+    margin-bottom: 0;
+  }
+
   .card ul {
     list-style: none;
     background-color: var(--list-bg);

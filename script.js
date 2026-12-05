@@ -14,9 +14,33 @@ document.addEventListener("DOMContentLoaded", () => {
       "Ти все зможеш"
     ];
   
+    const QUESTS = [
+      {
+        title: "Загублений артефакт",
+        description: "Знайди стародавній артефакт, захований у лісі.",
+        reward: "Отримай 50 золотих"
+      },
+      {
+        title: "Допомога мандрівнику",
+        description: "Знайди мандрівника біля дороги та допоможи йому дістатися міста.",
+        reward: "Отримай 30 золотих і зілля здоров'я"
+      },
+      {
+        title: "Таємниця старої вежі",
+        description: "Досліди стару вежу та розгадай загадку на її верхньому поверсі.",
+        reward: "Отримай 40 золотих"
+      },
+      {
+        title: "Лісові припаси",
+        description: "Збери п'ять цілющих трав на галявині.",
+        reward: "Отримай 20 золотих і зілля здоров'я"
+      }
+    ];
+
     const HELP_TEXT_ITEMS = [
       "/start — познайомитися з провідником",
       "/help — показати цю довідку",
+      "/quest — отримати випадковий квест",
       "/media_gide — рекомендації роботи з медіа",
       "/inventory або /bag — перевірити наплічник",
       "Або просто напиши мені будь-яке повідомлення!"
@@ -27,6 +51,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const guideReplyEl = document.getElementById("guide-reply");
     const guideReplyBtn = document.getElementById("guide-reply-button");
   
+    const questResultEl = document.getElementById("quest-result");
+    const questBtn = document.getElementById("quest-button");
+
     const inventoryListEl = document.getElementById("inventory-list");
     const inventoryBtn = document.getElementById("inventory-button");
   
@@ -51,6 +78,28 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   
+    if (questBtn && questResultEl) {
+      let previousQuestIndex = -1;
+
+      questBtn.addEventListener("click", () => {
+        const availableQuestIndexes = QUESTS
+          .map((_, index) => index)
+          .filter((index) => index !== previousQuestIndex);
+        const questIndex = availableQuestIndexes[
+          Math.floor(Math.random() * availableQuestIndexes.length)
+        ];
+        previousQuestIndex = questIndex;
+
+        const quest = QUESTS[questIndex];
+        questResultEl.innerHTML = `
+          <h3>${quest.title}</h3>
+          <p>${quest.description}</p>
+          <p><strong>Нагорода:</strong> ${quest.reward}</p>
+        `;
+        tg?.HapticFeedback?.notificationOccurred("success");
+      });
+    }
+
     // 6. Логіка handle_help для наплічника (/inventory, /bag)
     if (inventoryBtn && inventoryListEl) {
       inventoryBtn.addEventListener("click", () => {
