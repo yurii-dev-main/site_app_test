@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Провідник квесту</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <img class="avatar" src="images/123.jpg" alt="Аватар провідника">
+      <h1 class="title">Провідник квесту</h1>
+      <p class="subtitle" id="greeting-text">Вітаю у світі пригод! Я твій особистий провідник у цьому квесті.</p>
+    </header>
+
+    <main class="content">
+      <section class="card" id="guide-card">
+        <h2>Репліка провідника</h2>
+        <p id="guide-reply">Натисни кнопку, щоб почути підказку провідника</p>
+        <button type="button" id="guide-reply-button">Поговорити з провідником</button>
+      </section>
+
+      <section class="card" id="inventory-card">
+        <h2>Наплічник</h2>
+        <ul id="inventory-list">
+          <li>Наплічник порожній</li>
+        </ul>
+        <button type="button" id="inventory-button">Перевірити наплічник (/inventory)</button>
+      </section>
+
+      <section class="card" id="help-card">
+        <h2>Довідка (/help)</h2>
+        <ul id="help-list">
+          <li>/start — познайомитися з провідником</li>
+          <li>/help — показати цю довідку</li>
+          <li>/media_gide — рекомендації роботи з медіа</li>
+          <li>/inventory або /bag — перевірити наплічник</li>
+          <li>Або просто напиши мені будь-яке повідомлення!</li>
+        </ul>
+        <button type="button" id="help-button">Показати довідку</button>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
