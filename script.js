@@ -53,12 +53,21 @@ document.addEventListener("DOMContentLoaded", () => {
   
     const questResultEl = document.getElementById("quest-result");
     const questBtn = document.getElementById("quest-button");
+    let currentTask = null;
 
     const inventoryListEl = document.getElementById("inventory-list");
     const inventoryBtn = document.getElementById("inventory-button");
   
     const helpListEl = document.getElementById("help-list");
     const helpBtn = document.getElementById("help-button");
+
+    if (tg?.MainButton) {
+      tg.MainButton.onClick(() => {
+        if (currentTask) {
+          tg.sendData(JSON.stringify({ type: "quest", task: currentTask }));
+        }
+      });
+    }
   
     // 4. Логіка /start: Підставляємо ім'я користувача (з Telegram або за замовчуванням)
     const userName = tg?.initDataUnsafe?.user?.first_name || "Mандрівнику";
@@ -91,11 +100,14 @@ document.addEventListener("DOMContentLoaded", () => {
         previousQuestIndex = questIndex;
 
         const quest = QUESTS[questIndex];
+        currentTask = quest;
         questResultEl.innerHTML = `
           <h3>${quest.title}</h3>
           <p>${quest.description}</p>
           <p><strong>Нагорода:</strong> ${quest.reward}</p>
         `;
+        tg?.MainButton?.setText("Надіслати завдання в чат 🚀");
+        tg?.MainButton?.show();
         tg?.HapticFeedback?.notificationOccurred("success");
       });
     }
