@@ -53,6 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
   
     const questResultEl = document.getElementById("quest-result");
     const questBtn = document.getElementById("quest-button");
+    const sendQuestBtn = document.getElementById("send-quest-button");
     let currentTask = null;
 
     const inventoryListEl = document.getElementById("inventory-list");
@@ -61,12 +62,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const helpListEl = document.getElementById("help-list");
     const helpBtn = document.getElementById("help-button");
 
+    const sendCurrentTask = () => {
+      if (currentTask) {
+        tg?.sendData(JSON.stringify({ type: "quest", task: currentTask }));
+      }
+    };
+
     if (tg?.MainButton) {
-      tg.MainButton.onClick(() => {
-        if (currentTask) {
-          tg.sendData(JSON.stringify({ type: "quest", task: currentTask }));
-        }
-      });
+      tg.MainButton.onClick(sendCurrentTask);
+    }
+
+    if (sendQuestBtn) {
+      sendQuestBtn.addEventListener("click", sendCurrentTask);
     }
   
     // 4. Логіка /start: Підставляємо ім'я користувача (з Telegram або за замовчуванням)
@@ -101,6 +108,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const quest = QUESTS[questIndex];
         currentTask = quest;
+        if (sendQuestBtn) {
+          sendQuestBtn.disabled = false;
+        }
         questResultEl.innerHTML = `
           <h3>${quest.title}</h3>
           <p>${quest.description}</p>
