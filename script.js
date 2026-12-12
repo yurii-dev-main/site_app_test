@@ -125,11 +125,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // 6. Логіка handle_help для наплічника (/inventory, /bag)
     if (inventoryBtn && inventoryListEl) {
       inventoryBtn.addEventListener("click", () => {
-        inventoryListEl.innerHTML = `
-          <li>🎒 Мапа квесту</li>
-          <li>Ключ від брами</li>
-          <li>📜 Довідка провідника</li>
-        `;
+        const items = ["🎒 Мапа квесту", "Ключ від брами", "📜 Довідка провідника"];
+        inventoryListEl.innerHTML = items.map((item) => `<li>${item}</li>`).join("");
+        tg?.sendData(JSON.stringify({ type: "inventory", items }));
         tg?.HapticFeedback?.notificationOccurred("success");
       });
     }
