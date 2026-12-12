@@ -90,13 +90,18 @@ def handle_web_app_data(message):
     if payload.get("type") == "quest":
         task = payload.get("task", "")
         if isinstance(task, dict):
-            task_name = task.get("title", "Квест")
+            current_quest = task.copy()
+            task_name = str(current_quest.get("title") or "Квест")
         else:
-            task_name = str(task)
-        record["completed_quests"] += 1
-        record["current_quest"] = None
-        record["state"] = "idle"
-        text = f"📱 Вибір із застосунку отримано!\n«{task_name}» зараховано до виконаних завдань!"
+            task_name = str(task or "Квест")
+            current_quest = {}
+        current_quest["title"] = task_name
+        record["current_quest"] = current_quest
+        record["state"] = "waiting_for_report"
+        text = (
+            f"📱 Завдання з Mini App прийнято!\n«{task_name}»\n\n"
+            "Надішли повідомлення зі звітом, коли виконаєш квест."
+        )
     elif payload.get("type") == "inventory":
         items = payload.get("items", [])
         if not isinstance(items, list) or not all(isinstance(item, str) for item in items):
