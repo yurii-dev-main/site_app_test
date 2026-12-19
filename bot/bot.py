@@ -1,11 +1,37 @@
 import random
 import json
 import telebot
-from config import BOT_TOKEN
+import os
+from dotenv import load_dotenv
 from telebot import types
 
-USERS_DATA_FILE = "users_data.json"
+load_dotenv()
 
+USERS_DATA_FILE = os.getenv("USERS_DATA_FILE")
+if not USERS_DATA_FILE:
+    raise RuntimeError(
+        "❌ Не знайдено USERS_DATA_FILE! Перевір, що файл .env існує в папці проєкту "
+        "і містить рядок виду: USERS_DATA_FILE=users_data.json"
+    )
+
+BOT_TOKEN = os.getenv("BOT_TOKEN")
+if not BOT_TOKEN:
+    raise RuntimeError(
+        "❌ Не знайдено BOT_TOKEN! Перевір, що файл .env існує в папці проєкту "
+        "і містить рядок виду: BOT_TOKEN=твій_токен"
+    )
+    
+MINIAPP_URL = os.getenv("MINIAPP_URL")
+if not MINIAPP_URL:
+    raise RuntimeError(
+        "❌ Не знайдено MINIAPP_URL! Перевір, що файл .env існує в папці проєкту "
+        "і містить рядок виду: MINIAPP_URL=https://твій_сайт.com"
+    )
+
+def mask_token(token: str) -> str:
+    if len(token) <= 8:
+        return "***"
+    return f"{token[:4]}...{token[-4:]}"
 
 def load_users_data():
     try:
@@ -23,7 +49,6 @@ def save_users_data(users_data):
 users_data = load_users_data()
 bot = telebot.TeleBot(BOT_TOKEN)
 
-MINIAPP_URL = "https://yurii-dev-main.github.io/site_app_test/"
 
 QUEST_TASKS = [
     {
@@ -129,24 +154,31 @@ GUIDE_REPLIES = [
 
 
 HELP_TEXT = (
-
-"📜 Що вміє твій провідник:\n"
-
-"/start - познайомитися з провідником\n"
-
-"/progress - переглянути прогрес і наплічник\n"
-
-"/help - показати цю довідку\n"
-
-"/media_gide - рекомендації роботи з медіа"
-
-"Або просто напиши мені будь-яке повідомлення!"
-
+    "📜 Команди провідника:\n"
+    "/start - почати пригоди\n"
+    "/app - відкрити екран Mini App\n"
+    "/quest - отримати квест і надіслати звіт для його зарахування\n"
+    "/progress - переглянути прогрес і наплічник\n"
+    "/inventory або /bag - переглянути предмети в наплічнику\n"
+    "/help - показати цю довідку"
 )
 
-@bot.message_handler(commands=["inventory", "bag"])
+@bot.message_handler(commands=["help"])
 def handle_help(message):
     bot.send_message(message.chat.id, HELP_TEXT)
+
+
+@bot.message_handler(commands=["inventory", "bag"])
+def handle_inventory(message):
+    record = get_or_create_user(users_data, message)
+    inventory = record.get("inventory", [])
+    if inventory:
+        items_text = "\n".join(f"- {item}" for item in inventory)
+        text = f"🎒 Наплічник {record['first_name']}:\n{items_text}"
+    else:
+        text = "🎒 Наплічник поки порожній."
+    save_users_data(users_data)
+    bot.send_message(message.chat.id, text)
 
 
 @bot.message_handler(commands=["start"])
@@ -211,5 +243,5 @@ def handle_any_message(message):
         bot.send_message(message.chat.id, reply)
 
 if __name__ == "__main__":
-    print("Bot is running...")
+    print(f"Бот запускається, токен: {mask_token(BOT_TOKEN)}")
     bot.polling()
